@@ -1,0 +1,160 @@
+{
+  "name": "Currency Exchange Rate Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -16
+      ],
+      "id": "dcaf3058-7d49-4f4a-b024-3279bccbeb5c",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://nbg.gov.ge/gw/api/ct/monetarypolicy/currencies/en/json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -64,
+        -16
+      ],
+      "id": "65cfaa99-c2c7-4164-9cb6-b15d1e9bacd3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "let currencies = [];\nif (Array.isArray(items[0].json)) {\n  currencies = items[0].json[0]?.currencies || [];\n} else {\n  currencies = items[0].json.currencies || [];\n}\nconst usd = currencies.find(c => c.code === \"USD\") || {};\nreturn [{ json: { usd_rate: usd.rate } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -16
+      ],
+      "id": "b56a6f3b-ed46-4909-baa1-19dbc855f84a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fdb8d3d9-d0a5-4a90-b50f-43e21b9aa62d",
+              "leftValue": null,
+              "rightValue": 2.8,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        288
+      ],
+      "id": "70bcd651-9d9c-4f44-a7e6-28044f9764d6",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "8256576539",
+        "text": "=🚨 USD Alert 🚨\n1 USD = {{$json[\"usd_rate\"]}} GEL\n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -16
+      ],
+      "id": "5bfbad8c-c6dd-4688-b767-3a6b609052eb",
+      "name": "Send a text message",
+      "webhookId": "3de332ef-add1-4061-ba03-cf5573d50993",
+      "credentials": {
+        "telegramApi": {
+          "id": "oxtft0cNp69kdWjO",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c4417afd-d05d-4419-a0e6-b905748ac974",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "50531e22e451cb8ad9941d6e8c7746cf829bf46fd1acd3cc0cd95bb9038c26a5"
+  },
+  "id": "2zBmNrhHm0PXVwUj",
+  "tags": []
+}
